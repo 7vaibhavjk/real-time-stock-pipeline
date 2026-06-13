@@ -1,18 +1,21 @@
+# Import necessary libraries
 import time
 import json
 import requests
 from kafka import KafkaProducer
 
-
-API_KEY = "d8ipf49r01qtcvnt23fgd8ipf49r01qtcvnt23g0"
+# Constants for API and Kafka configuration
+API_KEY = "ENTER_YOUR_FINNHUB_API_KEY"  # Replace with your actual API key (mine's in my .env file)
 BASE_URL = "https://finnhub.io/api/v1/quote"
 SYMBOLS = ["AAPL", "GOOGL", "MSFT", "AMZN", "TSLA"]
 
+# Initialize Kafka producer
 producer = KafkaProducer(
     bootstrap_servers=['localhost:29092'],
     value_serializer=lambda v: json.dumps(v).encode('utf-8')
 )
 
+# Function to fetch stock quote for a given symbol
 def fetch_quote(symbol):
     url = f"{BASE_URL}?symbol={symbol}&token={API_KEY}"
     try:
@@ -25,7 +28,8 @@ def fetch_quote(symbol):
     except Exception as e:
         print(f"Error fetching data for {symbol}: {e}")
         return None
-    
+
+# Main loop to fetch quotes and produce to Kafka    
 while True: 
     for symbol in SYMBOLS:
         quote = fetch_quote(symbol)
